@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Peak Verify · 科學計算驗證工具箱</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--ink:#152f3d;--teal:#006f61;--red:#ac4122;--line:#d6e0de;--muted:#526975;--paper:#f3f6f4}
+body{margin:0;background:var(--paper);font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+main,header>div{width:min(1080px,92%);margin:auto}
+header{background:#113544;color:white;padding:17px 0}
+header>div,.line,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header strong{font-size:18px;letter-spacing:1.6px}header span{color:#a8e6d5;font-size:14px}
+main{padding:26px 0}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.4px}
+h2{font-size:19px}p,small{color:var(--muted);font-size:14px}p{margin:6px 0 12px}
+nav{display:flex;gap:6px;margin:16px 0 20px;border-bottom:1px solid #c2d5d0}
+button,.file{font:inherit;font-weight:600;border:1px solid #b2c8c5;cursor:pointer;border-radius:9px;padding:9px 14px;color:var(--teal);background:white;font-size:14px;display:inline-block}
+button:hover,.file:hover{background:#effaf6}button:focus-visible,.file:focus-within,input:focus,select:focus,textarea:focus{outline:3px solid #e7a23e;outline-offset:2px}
+nav button{background:none;border:0;border-radius:0;font-size:16px;padding:9px 12px;color:var(--muted);border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+button.primary{background:var(--teal);color:#fff;border-color:var(--teal)}button:disabled{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:start}
+article{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0;margin-bottom:16px}
+textarea,input,select{width:100%;font:inherit;padding:10px 11px;border:1px solid #b2c8c5;background:#fafcfb;color:var(--ink);border-radius:8px}
+textarea{resize:vertical;font:14px/1.7 ui-monospace,monospace;min-height:150px;white-space:pre;overflow:auto;margin:10px 0 4px}
+.actions,.legend{justify-content:flex-start;gap:7px}
+.file{position:relative;overflow:hidden}.file input{opacity:0;position:absolute;inset:0;cursor:pointer}
+.legend{font-size:13px;gap:16px;margin-top:4px}
+.ok{color:var(--teal)}.bad{color:var(--red)}
+#state{font-size:23px;font-weight:700}
+#chart{width:100%;display:block;margin-top:8px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid #e1e8e6}
+td:first-child,th:first-child{text-align:left}th{color:var(--muted);font-size:13px}tr.bad{background:#fff3eb}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+label input,label select{display:block;font-size:16px;margin-top:4px}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+output{display:block;padding:14px;background:#ecf7f3;border-radius:8px;font-size:20px;font-weight:bold;overflow-wrap:anywhere}
+footer{color:var(--muted);font-size:13px;padding:16px 0}
+details{margin:14px 0;font-size:14px}summary{cursor:pointer;color:var(--teal)}
+#msg{overflow-wrap:anywhere}#help{margin-bottom:0}
+@media(max-width:760px){.grid{display:block}main{padding:16px 0}article{padding:16px}nav button{font-size:15px;padding:8px}header strong{font-size:16px}.file,button{padding:9px 11px}textarea{min-height:134px}#state{font-size:20px}}
+@media print{nav,button,.file,.actions,textarea,details{display:none}article{break-inside:avoid}.grid{display:block}.scroll{overflow:visible}table{font-size:11px}th,td{padding:4px}}
+p{font-size:1rem}.guard{border-left:4px solid #b26a2d;background:#fff7eb;color:#533619;padding:12px 16px;font-size:15px;border-radius:0 8px 8px 0}.guard span{display:block;font-size:14px;margin-top:3px}.guard details{margin:6px 0 0}.guard summary{font-weight:600}.guard h3{margin-top:16px}.guard p,.guard pre{color:#333;overflow-wrap:anywhere;white-space:pre-wrap}.guard pre{font-size:14px}.pairs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}textarea{font-size:16px}nav{max-width:460px}nav button{flex:1;white-space:nowrap}select{appearance:none;background:linear-gradient(45deg,transparent 50%,#006f61 50%) calc(100% - 16px) 50% / 6px 6px no-repeat,linear-gradient(135deg,#006f61 50%,transparent 50%) calc(100% - 10px) 50% / 6px 6px no-repeat,#fafcfb;padding-right:30px}@media(max-width:380px){nav button{padding:9px 3px;font-size:14px}}@media print{.guard{display:block}}
+</style>
+<header><div><strong>∧ PEAK VERIFY</strong><span>離線運作　·　v0.1.1</span></div></header>
+<main>
+<h1>科學計算驗證工具箱</h1>
+<p>試算資料由瀏覽器在本機處理。請勿輸入機密或可識別個人的資料。</p>
+<aside aria-label="使用限制" class="guard">
+<strong>僅供教學與初步研究</strong>　數值相符不代表安全。請勿用於工程放行、醫療或其他高風險決策。
+<span lang="en">For education and exploratory research only. Do not rely on results for safety decisions.</span>
+<details><summary>使用限制與免責聲明 · Safety &amp; disclaimer</summary><h3>使用範圍、安全提醒與免責聲明</h3><p><strong>僅供教學、探索性研究及初步檢算。未經獨立專業認證。</strong> 本工具部分程式與說明由人工智慧協助製作，可能存在錯誤。任何輸出均不構成專業意見、工程簽證、法規符合性判定、產品驗收或安全保證。</p><p><strong>請勿依賴本工具作出涉及人身、健康、重大財產或公共安全的決定。</strong> 例如結構承載或施工放行、醫療診斷或劑量、交通及航空操作、危險物質或設備控制。工具未針對這些用途設計、測試或認證。涉及實際風險時，請交由具相應資格的專業人員依適用規範及獨立方法評估。</p><p><strong>相符只代表特定檢查成立。</strong> 輸入、單位、模型或適用條件可能同時有誤。範例的 0.005 MPa 僅是填報比對容差，不是工程安全標準。圖表與指紋相符也無法證明來源真實。請回查原始量測、單位、公式、容差、不確定度與軟體版本。若有疑問，停止依賴結果，保存原始紀錄並另行覆核。</p><p><strong>無擔保與責任限制。</strong> 在適用法律允許的最大範圍內，本軟體及文件按現狀提供，不作明示或默示擔保，包括正確性、完整性、適售性、特定目的適用性及不侵權。於法律允許的範圍內，作者、著作權人與維護者對使用、無法使用或依賴本工具所生之請求、損失或損害不負責任。依法不得預先排除或限制之責任仍然適用，包括適用法律所規定的故意或重大過失責任。未承諾持續維護、回應期限、修復時程或可用性。</p><p><strong>授權與資料。</strong> MIT 授權原文見 LICENSE。以上安全提醒說明設計限制，不另增授權限制。網頁計算在瀏覽器中進行，工具程式不會上傳試算內容。網站代管服務仍可能處理一般連線紀錄。命令列的 DOI 線上查詢僅在指定 --online 時向 Crossref 傳送識別碼。匯出檔可能含輸入值，Python 稽核目錄包含輸入檔副本。公開回報問題請用虛構例子，勿提供個資、機密、未公開研究或未授權資料。</p><h3>English</h3><p><strong>For teaching, exploratory research and preliminary checks only. No independent professional certification.</strong> Code and documentation were developed with AI assistance and may contain errors. Outputs do not constitute professional advice, engineering sign-off, regulatory approval, product acceptance or a safety guarantee.</p><p><strong>Do not rely on this tool for decisions affecting life, health, significant property or public safety.</strong> Examples include structural capacity or construction clearance, diagnosis or dosing, transport and flight operations, and control of hazardous materials or equipment. This tool was not designed, tested or certified for those applications. Have appropriately qualified professionals assess real risks independently under applicable standards.</p><p><strong>A match applies only to the specific check.</strong> Inputs, units, models or assumptions may be wrong together. The 0.005 MPa example tolerance checks transcription, not safety. Matching figures or hashes cannot establish authenticity. Independently verify the original measurements, units, formulas, tolerances, uncertainties and version. When in doubt, stop relying on the result, preserve the records and seek review.</p><p><strong>No warranty and limitation of liability.</strong> To the fullest extent permitted by applicable law, the software and documentation are provided as is without express or implied warranty, including accuracy, completeness, merchantability, fitness for a particular purpose or noninfringement. To the extent permitted by law, authors, copyright holders and maintainers disclaim liability for claims, losses or damages arising from use, inability to use or reliance on this tool. Nothing excludes or limits liability that cannot lawfully be excluded or limited, including for intentional misconduct or gross negligence where applicable. No continuing maintenance, response time, fix schedule or availability is promised.</p><p><strong>License and data.</strong> See LICENSE for the MIT terms. These safety notices describe design limitations and do not impose additional license conditions. Calculations run in your browser. The application does not upload entered data. Hosting providers may process ordinary connection logs. The CLI sends a DOI to Crossref only with --online. Exports may include inputs and Python audit directories contain source copies. Use synthetic examples in public reports. Omit personal data, confidential or unpublished work and material you cannot share.</p><h3>MIT License</h3><pre>MIT License
+
+Copyright (c) 2026 Peak Verify contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details></aside>
+<nav aria-label="選擇工具"><button aria-pressed="true" data-id="batch">試驗核對</button><button aria-pressed="false" data-id="measure">不確定度</button><button aria-pressed="false" data-id="units">單位換算</button></nav>
+<section id="batch">
+<div class="grid">
+<article>
+<h2>輸入試驗紀錄</h2>
+<p>用軸向力除以面積，核對填報的平均正應力。先試試「含錯範例」，再改回正確數字。</p>
+<div class="actions"><button id="clean">正確範例</button><button id="typo">含錯範例</button><label class="file" style="margin:0">選擇 CSV<input id="file" aria-label="讀取 CSV" type="file" accept=".csv,text/csv"></label></div>
+<textarea id="csv" aria-label="CSV 試驗資料" rows="6" wrap="off" spellcheck="false"></textarea>
+<div class="line"><button class="primary" id="check">重新核對</button><button id="export">匯出結果 JSON</button></div>
+<details><summary>欄位順序與格式</summary><p>依序為代號、力 N、面積 mm²、力的標準不確定度 N、面積的標準不確定度 mm²、填報值 MPa。請沿用英文標頭，代號限英數、底線與短橫線，最多 32 字，不可重複。至多 500 筆，UTF-8，逗號分隔，網頁版不支援引號。資料欄僅接受十進位數字及科學記號。</p></details>
+<p id="help">1 N/mm² = 1 MPa。範例設定的絕對容差為 0.005 MPa，與量測不確定度分開判讀。</p>
+</article>
+<article>
+<div id="state" role="status"></div><p id="msg"></p>
+<div id="legend" class="legend"><span class="ok">● 重算值</span><span class="bad">□ 填報值</span><span>單位 MPa</span></div>
+<svg id="chart" viewBox="0 0 520 234" role="img" aria-label="重算值與填報值按資料順序比較"></svg>
+</article></div>
+<article><div class="line"><h2>逐筆核對</h2><small>以下數值均為 MPa，表格可左右滑動</small></div>
+<div class="scroll"><table><thead><tr><th>代號</th><th>重算</th><th>填報</th><th>絕對差</th><th>標準不確定度</th><th>判定</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>圖上的點依原始順序排列，數值相同時圓點落在方框中心。核對僅檢查填報一致性，不能證明材料合格或結構安全。</p>
+</article>
+</section>
+<section id="measure" hidden>
+<div class="grid"><article><h2>比值與不確定度</h2><p>範例為力除以面積，也可代入其他比值。輸入的標準不確定度需與各自的量相同單位。</p>
+<div class="pairs">
+<label>分子 A<input id="a" value="1000" inputmode="decimal"></label><label>分母 B<input id="b" value="100" inputmode="decimal"></label>
+<label>u(A)<input id="ua" value="6" inputmode="decimal"></label><label>u(B)<input id="ub" value="0.8" inputmode="decimal"></label></div>
+<label>相關係數 ρ（−1 至 1）<input id="rho" value="0" inputmode="decimal"></label>
+<button class="primary" id="calc">計算</button></article>
+<article><h2>估計值 ± 標準不確定度</h2><p>y = A / B，採一階誤差傳播。</p><output id="ratio"></output>
+<p id="warning"></p><p>令 p = u(A) / B，q = −y × u(B) / B，則 u(y)² = p² + q² + 2ρpq。預設 ρ = 0，結果為一個標準不確定度，並非 95% 信賴區間。</p></article></div>
+</section>
+<section id="units" hidden><div class="grid"><article><h2>同量綱換算</h2><p>依物理量篩選可互換的單位。</p>
+<label>物理量<select id="kind"></select></label><label>數值<input id="amount" value="72" inputmode="decimal"></label>
+<div class="pairs"><label>從<select id="from"></select></label><label>換成<select id="to"></select></label></div>
+<button id="swap">對調單位</button></article><article><h2>換算結果</h2><p>網頁顯示最多 12 位有效數字。</p><output id="scaled"></output><p id="factor"></p><p>要檢查自訂的複合量綱，可用 Python 版 dimension 指令。換算比例以分數儲存，結果以十進位計算。</p></article></div></section>
+<footer>PEAK VERIFY　 /　合成案例 · 僅供檢算與教學　 /　圖表及顯示數值可能經過捨入，請獨立覆核。</footer>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const buttons=document.querySelectorAll('nav button');
+buttons.forEach(b=>b.onclick=()=>buttons.forEach(c=>{
+  c.setAttribute('aria-pressed',String(b===c));el(c.dataset.id).hidden=b!==c;
+}));
+const example=`case,force_N,area_mm2,u_force_N,u_area_mm2,reported_MPa
+A1,1000,100,6,0.8,10
+A2,1500,100,7,0.6,15
+A3,2000,100,9,0.5,20
+A4,2500,100,10,0.4,25`;
+function number(s){
+  s=s.trim();
+  if(s.length>32||!/^[-+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:e[+-]?[0-9]{1,3})?$/i.test(s))
+    throw Error('請填入十進位數字。');
+  const x=Number(s);
+  if(!Number.isFinite(x)||Math.abs(x)>=1e13||(Math.abs(x)<1e-12&&/[1-9]/.test(s.split(/e/i)[0]))) throw Error('非零數值的絕對值需介於 10⁻¹²（含）與 10¹³（不含）。');
+  return x;
+}
+const fmt=x=>String(Number(x.toPrecision(12)));
+function ratio(a,b,u,v,r=0){
+  if(!b||u<0||v<0||Math.abs(r)>1)throw Error('分母不得為零，不確定度須非負，相關係數須在 −1 至 1。');
+  let y=a/b,p=u/b,q=-y*(v/b);
+  return {y,u:Math.hypot(p+r*q,Math.sqrt((1-r)*(1+r))*q),warn:Math.abs(b)<=3*v};
+}
+// Compare decimal literals exactly without rounding the quotient.
+function parts(s){
+  let [v,e='0']=s.toLowerCase().split('e');
+  return [BigInt(v.replace('.','')),Number(e)-(v.split('.')[1]||'').length];
+}
+function match(force,area,observed){
+  let [a,i]=parts(force),[b,j]=parts(area),[c,k]=parts(observed);
+  const base=Math.min(i,j+k,j-3), power=n=>10n**BigInt(n-base);
+  let d=a*power(i)-b*c*power(j+k);
+  return (d<0n?-d:d)<=5n*b*power(j-3);
+}
+function read(text){
+  const lines=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n$/,'').split('\n');
+  if(lines.shift()!==example.split('\n')[0])throw Error('標頭不符。請載入正確範例查看格式。');
+  if(text.length>1000000)throw Error("資料上限為 1 MB。");
+  if(!lines.length||lines.length>500)throw Error('請提供 1 至 500 筆資料。');
+  const ids=new Set();
+  return lines.map((line,i)=>{
+    try{
+      const [id,...f]=line.split(',').map(s=>s.trim());
+      if(!/^[A-Za-z0-9_-]{1,32}$/.test(id)||ids.has(id)||f.length!==5)throw Error('代號重複、格式錯誤或欄數不符。');
+      ids.add(id);
+      const [a,b,u,v,z]=f.map(number);
+      if(b<=0)throw Error('面積必須大於零。');
+      const t=ratio(a,b,u,v);
+      return {id,expected:t.y,reported:z,absolute:Math.abs(t.y-z),uncertainty:t.u,warning:t.warn,passed:match(f[0],f[1],f[4])};
+    }catch(e){throw Error('第 '+(i+2)+' 行　'+e.message);}
+  });
+}
+function plot(data){
+  const root=el('chart');root.replaceChildren();
+  function draw(tag,attrs,label){
+    let node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+    if(label!==undefined)node.textContent=label;root.append(node);return node;
+  }
+  const values=data.flatMap(d=>[d.expected,d.reported]);
+  let lo=Math.min(0,...values),hi=Math.max(0,...values);if(lo===hi)hi=1;
+  const y=v=>192-170*(v-lo)/(hi-lo);
+  for(let i=0;i<=4;i++){
+    const v=lo+(hi-lo)*i/4;
+    draw('line',{x1:92,x2:510,y1:y(v),y2:y(v),stroke:'#d1dedc'});
+    draw('text',{x:84,y:y(v)+5,fill:'#526975','text-anchor':'end','font-size':14},Number(v.toPrecision(4)).toString());
+  }
+  data.forEach((d,i)=>{
+    let x=data.length===1?300:112+368*i/(data.length-1);
+    draw('circle',{cx:x,cy:y(d.expected),r:4.5,fill:'#00766e'});
+    draw('rect',{x:x-7,y:y(d.reported)-7,width:14,height:14,fill:'none',stroke:'#ac4122','stroke-width':2});
+    if(i%Math.ceil(data.length/5)===0)draw('text',{x,y:220,'text-anchor':'middle','font-size':14,fill:'#294956'},d.id.length>7?'#'+(i+1):d.id);
+  });
+}
+let last=null;
+function clearResult(title,details=''){
+  last=null;el('export').disabled=true;el('state').textContent=title;el('state').className='bad';el('msg').textContent=details;
+  el('legend').hidden=true;el('chart').style.display='none';el('rows').replaceChildren();
+}
+function check(){
+  try{
+    const data=read(el('csv').value),bad=data.filter(d=>!d.passed),warn=data.filter(d=>d.warning);
+    el('state').textContent=(data.length-bad.length)+' / '+data.length+' 筆相符';
+    el('state').className=bad.length?'bad':'ok';
+    el('msg').textContent=(bad.length?'超出容差　'+bad.slice(0,5).map(d=>d.id).join('、')+(bad.length>5?' 等':''):'填報值與計算值相符，不代表安全合格。')+(warn.length?'　'+warn.length+' 筆面積接近零，請覆核一階近似。':'');
+    el('chart').style.display='block';el('legend').hidden=false;plot(data);el('rows').replaceChildren();
+    data.forEach(d=>{
+      const row=document.createElement('tr');if(!d.passed)row.className='bad';
+      for(let v of [d.id,fmt(d.expected),fmt(d.reported),fmt(d.absolute),fmt(d.uncertainty),(d.passed?'相符':'超差')+(d.warning?' · 覆核':'')]){
+        let cell=document.createElement('td');cell.textContent=v;row.append(cell);
+      }
+      el('rows').append(row);
+    });
+    last={notice:"Teaching and exploratory use only. No safety certification. 僅供教學與初步研究，非安全認證。",version:"0.1.1-web",unit:"MPa",tolerance:0.005,correlation:0,rows:data};
+    el('export').disabled=false;
+  }catch(e){clearResult('請檢查資料',e.message);}
+}
+el('csv').oninput=()=>clearResult('資料已變更，請重新核對');
+el('check').onclick=check;
+el('clean').onclick=()=>{el('csv').value=example;check();};
+el('typo').onclick=()=>{el('csv').value=example.replace('0.5,20','0.5,2');check();};
+el('file').onchange=async e=>{
+  let file=e.target.files[0];if(!file)return;
+  e.target.value='';
+  try{if(file.size>1000000)throw Error('檔案上限為 1 MB。');
+      el('csv').value=await file.text();check();}
+  catch(err){clearResult('無法讀取檔案',err.message);}
+};
+el('export').onclick=()=>{
+  if(!last)return;
+  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:'application/json'}));
+  a.href=url;a.download='peak-verify-result.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+function calc(){
+  try{let t=ratio(...['a','b','ua','ub','rho'].map(k=>number(el(k).value)));
+    el('ratio').textContent=fmt(t.y)+' ± '+fmt(t.u);
+    el('warning').textContent=t.warn?'分母絕對值 ≤ 3u(B)，請另行覆核一階近似是否適用。':'';
+  }catch(e){el('ratio').textContent=e.message;el('warning').textContent='';}
+}
+el('calc').onclick=calc;el('measure').oninput=calc;
+const groups={'速度':{'km/h':1/3.6,'m/s':1},'壓力與應力':{'N/mm²':1e6,MPa:1e6,kPa:1000,Pa:1,GPa:1e9},
+'長度':{m:1,mm:.001,cm:.01,km:1000,'µm':1e-6},'面積':{'m²':1,'mm²':1e-6,'cm²':1e-4},
+'力':{kN:1000,N:1,MN:1e6},'質量':{kg:1,g:.001,mg:.000001},'體積':{L:.001,'m³':1,mL:1e-6},'時間':{h:3600,s:1,min:60}};
+function fill(id,options){el(id).replaceChildren(...options.map(v=>new Option(v,v)));}
+function scale(){
+  const g=groups[el('kind').value],a=el('from').value,b=el('to').value;
+  try{const f=g[a]/g[b];el('scaled').textContent=fmt(number(el('amount').value)*f)+' '+b;
+    el('factor').textContent='1 '+a+' ≈ '+fmt(f)+' '+b;
+  }catch(e){el('scaled').textContent=e.message;el('factor').textContent='';}
+}
+function kind(){for(const id of ['from','to'])fill(id,Object.keys(groups[el('kind').value]));el('to').selectedIndex=1;scale();}
+el('swap').onclick=()=>{[el('from').value,el('to').value]=[el('to').value,el('from').value];scale();};
+el('kind').onchange=kind;el('amount').oninput=el('from').onchange=el('to').onchange=scale;
+fill('kind',Object.keys(groups));kind();calc();el('clean').click();
+</script>
+</html>

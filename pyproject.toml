@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "peak-verify"
+version = "0.1.1"
+description = "Reproducible checks for measurements, tabular data and derived figures"
+requires-python = ">=3.10"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[tool.setuptools.data-files]
+"share/peak-verify" = ["DISCLAIMER.md"]
+
+[project.scripts]
+peakverify = "peakverify.cli:main"
+
+[tool.setuptools]
+packages = ["peakverify"]
